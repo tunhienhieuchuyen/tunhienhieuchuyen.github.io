@@ -157,15 +157,37 @@
       70% { box-shadow: 0 0 0 12px rgba(231,76,60,0); }
       100% { box-shadow: 0 0 0 0 rgba(231,76,60,0); }
     }
+    
+    
+
+  
+    .secure-banner {
+      background: #fff3cd;
+      border: 1px solid #ffc107;
+      color: #856404;
+      padding: 10px 14px;
+      margin: 8px 12px 0;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.45;
+      display: none;
+    }
+    .secure-banner strong { display: block; margin-bottom: 4px; }
+    .secure-banner a { color: #0d6efd; text-decoration: underline; }
     .voice-status {
       text-align: center;
       font-size: 12px;
       color: var(--muted, #666);
       min-height: 18px;
       margin-top: 4px;
+      padding: 0 12px;
     }
     .voice-status.active {
       color: #e74c3c;
+      font-weight: 600;
+    }
+    .voice-status.ok {
+      color: #0f6e56;
       font-weight: 600;
     }
 
@@ -180,6 +202,11 @@
       <button type="button" class="mic-btn" id="micBtn" title="Tìm bằng giọng nói" aria-label="Tìm kiếm bằng giọng nói">🎤</button>
     </div>
     <div class="voice-status" id="voiceStatus"></div>
+    <div class="secure-banner" id="secureBanner">
+      <strong>⚠️ Mic chỉ hoạt động khi mở bằng HTTPS</strong>
+      File HTML mở trực tiếp (file:// hoặc content://) bị trình duyệt chặn micro vì lý do bảo mật.<br>
+      ✅ Cách dùng: Đưa lên <b>GitHub Pages</b> / Netlify / bất kỳ link https:// rồi mở bằng Chrome hoặc Safari.
+    </div>
     <div id="count">Tổng 386 nhân viên</div>
   </div>
   <div id="pinned"></div>
@@ -286,24 +313,42 @@
     render(employees, "");
     if (window.innerWidth > 768) searchInput.focus();
   
-    // ===== VOICE SEARCH (Android + iOS) =====
+    
+
+  
+    // ===== VOICE SEARCH (Android + iOS) – Secure Context Aware =====
     (function() {
       const micBtn = document.getElementById("micBtn");
       const voiceStatus = document.getElementById("voiceStatus");
       const searchInput = document.getElementById("search");
+      const secureBanner = document.getElementById("secureBanner");
       
       if (!micBtn || !searchInput) return;
       
-      // Support both standard and webkit (Safari/iOS, older Chrome)
+      // Check secure context (https or localhost)
+      const isSecure = window.isSecureContext === true;
+      
+      // Show banner if not secure
+      if (!isSecure && secureBanner) {
+        secureBanner.style.display = "block";
+      }
+      
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
       
       if (!SpeechRecognition) {
         micBtn.classList.add("unsupported");
         micBtn.title = "Trình duyệt không hỗ trợ tìm bằng giọng nói";
         micBtn.onclick = function() {
-          voiceStatus.textContent = "Trình duyệt không hỗ trợ. Hãy dùng Chrome hoặc Safari mới.";
-          voiceStatus.classList.add("active");
-          setTimeout(() => { voiceStatus.textContent = ""; voiceStatus.classList.remove("active"); }, 3000);
+          showStatus("Trình duyệt không hỗ trợ. Hãy dùng Chrome hoặc Safari mới nhất.", true);
+        };
+        return;
+      }
+      
+      // If not secure context → block early with clear message
+      if (!isSecure) {
+        micBtn.onclick = function() {
+          showStatus("Mic bị chặn vì đang mở file trực tiếp. Hãy dùng link GitHub Pages (https://).", true);
+          if (secureBanner) secureBanner.style.display = "block";
         };
         return;
       }
@@ -311,19 +356,34 @@
       let recognition = null;
       let isListening = false;
       
+      function showStatus(msg, isError) {
+        if (!voiceStatus) return;
+        voiceStatus.textContent = msg || "";
+        voiceStatus.classList.remove("active", "ok");
+        if (msg) {
+          voiceStatus.classList.add(isError ? "active" : "ok");
+        }
+        if (msg) {
+          clearTimeout(voiceStatus._timer);
+          voiceStatus._timer = setTimeout(() => {
+            voiceStatus.textContent = "";
+            voiceStatus.classList.remove("active", "ok");
+          }, 4000);
+        }
+      }
+      
       function createRecognition() {
         const rec = new SpeechRecognition();
-        rec.lang = "vi-VN";           // Tiếng Việt
-        rec.continuous = false;       // Dừng sau khi nói xong 1 câu
-        rec.interimResults = true;    // Hiện kết quả tạm thời
+        rec.lang = "vi-VN";
+        rec.continuous = false;
+        rec.interimResults = true;
         rec.maxAlternatives = 1;
         
         rec.onstart = function() {
           isListening = true;
           micBtn.classList.add("listening");
           micBtn.textContent = "🔴";
-          voiceStatus.textContent = "Đang nghe... Hãy nói mã hoặc tên";
-          voiceStatus.classList.add("active");
+          showStatus("Đang nghe... Hãy nói mã hoặc tên", false);
         };
         
         rec.onresult = function(event) {
@@ -338,26 +398,18 @@
             }
           }
           
-          // Hiện tạm thời trong ô tìm kiếm
           if (interim) {
             searchInput.value = interim;
-            // Trigger search ngay cả khi interim để phản hồi nhanh
             searchInput.dispatchEvent(new Event("input", { bubbles: true }));
           }
           
           if (final) {
-            // Làm sạch kết quả: bỏ dấu câu thừa, chuẩn hóa
             let text = final.trim()
               .replace(/[.,!?;:]+$/g, "")
               .replace(/\s+/g, " ");
-            
             searchInput.value = text;
-            voiceStatus.textContent = "Đã nhận: " + text;
-            
-            // Trigger search ngay lập tức
+            showStatus("Đã nhận: " + text, false);
             searchInput.dispatchEvent(new Event("input", { bubbles: true }));
-            
-            // Focus lại input (tiện cho user chỉnh nếu cần)
             searchInput.focus();
           }
         };
@@ -367,33 +419,31 @@
           micBtn.classList.remove("listening");
           micBtn.textContent = "🎤";
           
-          let msg = "Lỗi nhận giọng nói";
-          if (event.error === "not-allowed" || event.error === "service-not-allowed") {
-            msg = "Cần cấp quyền Microphone. Vào Cài đặt trình duyệt → Cho phép Micro.";
-          } else if (event.error === "no-speech") {
-            msg = "Không nghe thấy giọng nói. Thử lại.";
-          } else if (event.error === "network") {
-            msg = "Lỗi mạng. Kiểm tra kết nối internet.";
-          } else if (event.error === "aborted") {
-            msg = "";
+          let msg = "";
+          switch (event.error) {
+            case "not-allowed":
+            case "service-not-allowed":
+              msg = "Cần cấp quyền Micro. Vào Cài đặt → Ứng dụng → Chrome → Quyền → Micro → Cho phép.";
+              break;
+            case "no-speech":
+              msg = "Không nghe thấy giọng nói. Thử nói lại gần micro hơn.";
+              break;
+            case "network":
+              msg = "Lỗi mạng. Cần có internet để nhận giọng nói.";
+              break;
+            case "aborted":
+              msg = "";
+              break;
+            default:
+              msg = "Lỗi: " + event.error;
           }
-          voiceStatus.textContent = msg;
-          if (msg) voiceStatus.classList.add("active");
-          setTimeout(() => {
-            voiceStatus.textContent = "";
-            voiceStatus.classList.remove("active");
-          }, 3500);
+          if (msg) showStatus(msg, true);
         };
         
         rec.onend = function() {
           isListening = false;
           micBtn.classList.remove("listening");
           micBtn.textContent = "🎤";
-          // Nếu vẫn còn status "Đang nghe" thì xóa
-          if (voiceStatus.textContent.indexOf("Đang nghe") !== -1) {
-            voiceStatus.textContent = "";
-            voiceStatus.classList.remove("active");
-          }
         };
         
         return rec;
@@ -405,23 +455,13 @@
           return;
         }
         
-        // Tạo mới mỗi lần để tránh lỗi trên một số trình duyệt
         recognition = createRecognition();
         try {
           recognition.start();
         } catch (e) {
-          voiceStatus.textContent = "Không thể bắt đầu. Thử lại sau.";
-          voiceStatus.classList.add("active");
-          setTimeout(() => { voiceStatus.textContent = ""; voiceStatus.classList.remove("active"); }, 2500);
+          showStatus("Không thể bắt đầu. Thử lại.", true);
         }
       });
-      
-      // Dừng khi user gõ tay
-      searchInput.addEventListener("input", function() {
-        if (isListening && recognition && searchInput.value === "") {
-          // không stop
-        }
-      }, { passive: true });
     })();
 
   </script>
