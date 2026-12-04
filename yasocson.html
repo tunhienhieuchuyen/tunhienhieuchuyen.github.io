@@ -3,6 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Tra cứu NV" />
+  <meta name="application-name" content="Tra cứu NV" />
+  <meta name="theme-color" content="#c23b22" />
+  <link rel="manifest" id="appManifest" />
+
   <meta name="theme-color" content="#c23b22" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Sổ tra cứu nhân viên</title>
@@ -219,8 +228,9 @@
     <div class="voice-status" id="voiceStatus"></div>
     <div class="secure-banner" id="secureBanner">
       <strong>⚠️ Mic chỉ hoạt động khi mở bằng HTTPS</strong>
-      File HTML mở trực tiếp (file:// hoặc content://) bị trình duyệt chặn micro vì lý do bảo mật.<br>
-      ✅ Cách dùng: Đưa lên <b>GitHub Pages</b> / Netlify / bất kỳ link https:// rồi mở bằng Chrome hoặc Safari.
+      Mic + nhận giọng nói <b>cần HTTPS và có mạng</b>.<br>
+      ✅ <b>Tìm bằng gõ phím</b> vẫn dùng offline bình thường (dữ liệu nằm sẵn trong file).<br>
+      ✅ Muốn dùng mic: mở bằng link GitHub Pages (https://).
     </div>
     <div id="count">Tổng 864 nhân viên</div>
   </div>
@@ -360,7 +370,7 @@
       // If not secure context → block early with clear message
       if (!isSecure) {
         micBtn.onclick = function() {
-          showStatus("Mic bị chặn vì đang mở file trực tiếp. Hãy dùng link GitHub Pages (https://).", true);
+          showStatus("Mic cần HTTPS + mạng. Gõ tìm vẫn dùng offline tốt. Muốn mic → mở bằng link GitHub Pages.", true);
           if (secureBanner) secureBanner.style.display = "block";
         };
         return;
@@ -475,6 +485,70 @@
           showStatus("Không thể bắt đầu. Thử lại.", true);
         }
       });
+    })();
+
+  
+    // ===== PWA + OFFLINE SUPPORT =====
+    (function() {
+      // Create a minimal manifest dynamically
+      const manifest = {
+        name: "Sổ tra cứu nhân viên",
+        short_name: "Tra cứu NV",
+        description: "Tra cứu nhanh 864 nhân viên - hỗ trợ offline",
+        start_url: "./",
+        display: "standalone",
+        background_color: "#f7f3eb",
+        theme_color: "#c23b22",
+        icons: []
+      };
+      const manBlob = new Blob([JSON.stringify(manifest)], {type: "application/json"});
+      const manURL = URL.createObjectURL(manBlob);
+      const manLink = document.getElementById("appManifest");
+      if (manLink) manLink.href = manURL;
+
+      // Service Worker via Blob (caches this page for offline)
+      if ("serviceWorker" in navigator && window.isSecureContext) {
+        const swCode = `
+          const CACHE = 'so-tra-cuu-v1';
+          self.addEventListener('install', e => {
+            self.skipWaiting();
+            e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./'])));
+          });
+          self.addEventListener('activate', e => {
+            e.waitUntil(self.clients.claim());
+          });
+          self.addEventListener('fetch', e => {
+            e.respondWith(
+              caches.match(e.request).then(r => r || fetch(e.request).then(resp => {
+                const clone = resp.clone();
+                caches.open(CACHE).then(c => c.put(e.request, clone));
+                return resp;
+              }).catch(() => caches.match('./')))
+            );
+          });
+        `;
+        const swBlob = new Blob([swCode], {type: 'application/javascript'});
+        const swURL = URL.createObjectURL(swBlob);
+        navigator.serviceWorker.register(swURL).then(() => {
+          console.log('[PWA] Service Worker registered – offline ready');
+        }).catch(err => console.log('[PWA] SW failed', err));
+      }
+
+      // Offline / Online status indicator
+      function updateOnlineStatus() {
+        const el = document.getElementById("voiceStatus");
+        if (!el) return;
+        if (!navigator.onLine) {
+          el.textContent = "⚡ Đang offline – gõ để tìm vẫn dùng tốt. Mic cần mạng.";
+          el.classList.add("active");
+        }
+      }
+      window.addEventListener("offline", updateOnlineStatus);
+      window.addEventListener("online", () => {
+        const el = document.getElementById("voiceStatus");
+        if (el) { el.textContent = ""; el.classList.remove("active"); }
+      });
+      if (!navigator.onLine) setTimeout(updateOnlineStatus, 800);
     })();
 
   </script>
