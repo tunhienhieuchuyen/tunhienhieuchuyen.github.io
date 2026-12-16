@@ -1,6 +1,6 @@
 {
   "version": "1.4.5",
   "type": "msi",
-  "url": "https://tunhienhieuchuyen.github.io/browserpc.msi",
-  "sha256": "REPLACE_AFTER_BUILD"
+  "url": "https://tunhienhieuchuyen.github.io/smartttp/SmartTTP-Browser-Setup-1.4.5.msi",
+  "sha256": "0e6b5fbc8cfa3de2dd825a50eccbb1dd2c7845784bbe05260dd62f75be989c36"
 }
