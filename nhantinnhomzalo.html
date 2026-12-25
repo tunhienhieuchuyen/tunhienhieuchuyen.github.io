@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/>
+<meta name="theme-color" content="#0f6e56"/>
+<title>Nhan tin nhom Zalo - Goc gia dinh</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<script src="https://unpkg.com/@phosphor-icons/web"></script>
+<style>
+:root{--bg:#f4f0e6;--ink:#1b2420;--pine:#0f6e56;--line:#d9d3c5;--card:#fff;--muted:#6b7280;--danger:#b91c1c;--ok:#059669;--rose:#e11d48}
+*{box-sizing:border-box}html,body{margin:0;padding:0;height:100%;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-tap-highlight-color:transparent}
+body{display:flex;flex-direction:column;min-height:100dvh}
+#login-screen{flex:1;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(160deg,#e8f5f0,#f4f0e6)}
+.login-card{width:100%;max-width:380px;background:#fff;border-radius:24px;padding:28px 24px;border:1px solid var(--line);box-shadow:0 12px 40px rgba(15,110,86,.12)}
+.login-logo{width:64px;height:64px;border-radius:18px;background:var(--pine);color:#fff;display:grid;place-items:center;font-size:28px;font-weight:800;margin:0 auto 16px}
+.login-title{text-align:center;font-size:1.35rem;font-weight:800;margin:0 0 4px}
+.login-sub{text-align:center;color:var(--muted);font-size:.9rem;margin:0 0 22px}
+.profile-btn{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:16px;border:1.5px solid var(--line);background:#fafaf9;cursor:pointer;font:inherit;width:100%;margin-bottom:10px;text-align:left}
+.profile-btn:hover{border-color:var(--pine);background:#f0faf6}
+.avatar{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:1.4rem;background:#e8f5f0}
+.name{font-weight:700}.role{font-size:.8rem;color:var(--muted)}
+.pin-box{margin-top:16px;display:none}.pin-box.show{display:block}
+.pin-box input{width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);font-size:1rem}
+.btn-primary{width:100%;margin-top:12px;padding:13px;border:none;border-radius:14px;background:var(--pine);color:#fff;font-weight:700;cursor:pointer}
+.login-error{color:var(--danger);font-size:.85rem;margin-top:8px;text-align:center;min-height:1.2em}
+#app-screen{display:none;flex-direction:column;height:100dvh}#app-screen.active{display:flex}
+.topbar{display:flex;align-items:center;gap:10px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));background:var(--pine);color:#fff}
+.topbar .ib{width:40px;height:40px;border-radius:12px;border:none;background:rgba(255,255,255,.15);color:#fff;cursor:pointer;display:grid;place-items:center}
+.topbar .info{flex:1;min-width:0}.topbar .t{font-weight:800}.topbar .s{font-size:.75rem;opacity:.85}
+.user-chip{padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.18);font-size:.8rem;font-weight:600;cursor:pointer}
+.folder-bar{display:flex;gap:8px;padding:10px 12px;overflow-x:auto;background:#fff;border-bottom:1px solid var(--line);scrollbar-width:none}
+.folder-chip{flex-shrink:0;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:#fafaf8;font-size:.82rem;font-weight:600;cursor:pointer}
+.folder-chip.active{background:var(--pine);color:#fff;border-color:var(--pine)}
+.folder-add{width:36px;height:36px;border-radius:999px;border:1.5px dashed var(--line);background:#fff;cursor:pointer;display:grid;place-items:center;flex-shrink:0}
+.status-bar{font-size:.72rem;color:var(--muted);text-align:center;padding:4px 8px;background:#f0efe8}
+.status-bar.err{color:var(--danger);background:#fef2f2}.status-bar.ok{color:var(--ok)}
+.msg-area{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:10px}
+.empty-hint{margin:auto;text-align:center;color:var(--muted);padding:32px}
+.bubble{max-width:min(88%,420px);padding:10px 14px;border-radius:18px;line-height:1.45;font-size:.95rem;word-break:break-word;position:relative;cursor:context-menu;user-select:none}
+.bubble.me{align-self:flex-end;background:var(--pine);color:#fff;border-bottom-right-radius:6px}
+.bubble.them{align-self:flex-start;background:#fff;border:1px solid var(--line);border-bottom-left-radius:6px}
+.bubble .who{font-size:.72rem;font-weight:700;opacity:.85;margin-bottom:2px}
+.bubble .time{font-size:.68rem;opacity:.7;margin-top:4px;text-align:right}
+.bubble img.thumb{max-width:100%;max-height:240px;border-radius:12px;display:block;cursor:zoom-in}
+.bubble video.thumb{max-width:100%;max-height:240px;border-radius:12px;display:block;background:#000}
+.bubble.file{display:flex;align-items:center;gap:10px}
+.bubble.file .ficon{width:42px;height:42px;border-radius:12px;background:rgba(0,0,0,.08);display:grid;place-items:center;font-size:1.3rem;flex-shrink:0}
+.bubble.me.file .ficon{background:rgba(255,255,255,.2)}
+.bubble.me audio{filter:invert(0);background:rgba(255,255,255,.15);border-radius:8px}
+.bubble audio{width:min(240px,100%);margin-top:4px}
+.reacts{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}
+.react-btn{border:none;background:rgba(0,0,0,.06);border-radius:999px;padding:2px 8px;font-size:.78rem;cursor:pointer}
+.bubble.me .react-btn{background:rgba(255,255,255,.2);color:#fff}
+.composer{display:flex;align-items:flex-end;gap:8px;padding:10px 12px;padding-bottom:max(10px,env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line)}
+.composer .ib{width:44px;height:44px;border-radius:14px;border:none;background:#f0f0eb;cursor:pointer;display:grid;place-items:center;font-size:1.25rem;flex-shrink:0}
+.composer .ib.rec{background:#fee2e2;color:var(--rose);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.65}}
+.composer textarea{flex:1;min-height:44px;max-height:120px;resize:none;border:1.5px solid var(--line);border-radius:16px;padding:11px 14px;font:inherit;outline:none;background:#fafaf8}
+.composer .send{width:44px;height:44px;border-radius:14px;border:none;background:var(--pine);color:#fff;cursor:pointer;display:grid;place-items:center;font-size:1.25rem;flex-shrink:0}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);background:#1b2420;color:#fff;padding:10px 18px;border-radius:12px;font-size:.88rem;opacity:0;transition:.25s;z-index:200;pointer-events:none;max-width:90%;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+/* Message action sheet */
+#msg-menu{display:none;position:fixed;inset:0;z-index:250;background:rgba(0,0,0,.35);align-items:flex-end;justify-content:center}
+#msg-menu.show{display:flex}
+#msg-menu .sheet{width:100%;max-width:420px;background:#fff;border-radius:20px 20px 0 0;padding:12px 12px max(16px,env(safe-area-inset-bottom));box-shadow:0 -8px 40px rgba(0,0,0,.15)}
+#msg-menu .sheet button{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;border:none;background:none;font:inherit;font-weight:600;cursor:pointer;border-radius:12px;text-align:left}
+#msg-menu .sheet button:hover{background:#f5f5f0}
+#msg-menu .sheet button.danger{color:var(--danger)}
+#msg-menu .sheet .cancel{margin-top:6px;background:#f3f4f6;justify-content:center;font-weight:700}
+/* Lightbox zoom */
+#lightbox{display:none;position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:300;flex-direction:column}
+#lightbox.show{display:flex}
+#lightbox .lb-top{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;padding-top:max(12px,env(safe-area-inset-top));color:#fff}
+#lightbox .lb-top button{width:42px;height:42px;border-radius:999px;border:none;background:rgba(255,255,255,.15);color:#fff;font-size:1.2rem;cursor:pointer}
+#lightbox .lb-stage{flex:1;overflow:hidden;display:flex;align-items:center;justify-content:center;touch-action:none}
+#lightbox .lb-stage img{max-width:100%;max-height:100%;transform-origin:center center;transition:transform .15s;cursor:grab;user-select:none}
+#lightbox .lb-bottom{display:flex;align-items:center;justify-content:center;gap:12px;padding:12px;padding-bottom:max(12px,env(safe-area-inset-bottom));color:#fff}
+#lightbox .lb-bottom button{width:48px;height:48px;border-radius:14px;border:none;background:rgba(255,255,255,.15);color:#fff;font-size:1.3rem;font-weight:700;cursor:pointer}
+#lightbox .lb-pct{min-width:64px;text-align:center;font-weight:700;font-size:.9rem}
+#profile-menu{display:none;position:absolute;top:56px;right:12px;background:#fff;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.15);border:1px solid var(--line);min-width:180px;z-index:150;overflow:hidden}
+#profile-menu.show{display:block}
+#profile-menu button{display:flex;width:100%;padding:12px 16px;border:none;background:none;font:inherit;cursor:pointer;text-align:left}
+#profile-menu button:hover{background:#f5f5f0}#profile-menu button.danger{color:var(--danger)}
+input[type=file]{display:none}
+.rec-hint{font-size:.75rem;color:var(--rose);text-align:center;padding:4px;background:#fef2f2;display:none}
+.rec-hint.show{display:block}
+</style>
+</head>
+<body>
+<div id="login-screen">
+<div class="login-card">
+<div class="login-logo">Z</div>
+<h1 class="login-title">Nhan tin nhom Zalo</h1>
+<p class="login-sub">Goc gia dinh · Nhom Lifeos2</p>
+<div id="profile-list"></div>
+<div class="pin-box" id="pin-box">
+<label>Ma PIN</label>
+<input id="pin-input" type="password" inputmode="numeric" maxlength="12" placeholder="Nhap PIN"/>
+<button class="btn-primary" type="button" id="btn-login">Vao chat</button>
+<div class="login-error" id="login-error"></div>
+</div>
+</div>
+</div>
+<div id="app-screen">
+<header class="topbar">
+<button class="ib" type="button" id="btn-logout" title="Dang xuat"><i class="ph-bold ph-sign-out"></i></button>
+<div class="info"><div class="t">Nhom Lifeos2</div><div class="s" id="top-sub">Zalo</div></div>
+<div class="user-chip" id="user-chip">-</div>
+</header>
+<div id="profile-menu"></div>
+<div class="folder-bar" id="folder-bar"></div>
+<div class="status-bar" id="status-bar">San sang</div>
+<div class="rec-hint" id="rec-hint">Dang ghi am... bam mic de gui</div>
+<main class="msg-area" id="msg-area"><div class="empty-hint">Chua co tin. Gui tin / anh / video / file / ghi am.</div></main>
+<footer class="composer">
+<button class="ib" type="button" id="btn-attach" title="File/anh/video"><i class="ph-bold ph-paperclip"></i></button>
+<button class="ib" type="button" id="btn-mic" title="Ghi am"><i class="ph-bold ph-microphone"></i></button>
+<textarea id="msg-input" rows="1" placeholder="Nhan cho gia dinh..."></textarea>
+<button class="ib" type="button" id="btn-stt" title="Noi de go (mic van ban)" style="background:#e8f5f0;color:var(--pine)"><i class="ph-bold ph-chat-teardrop-text"></i></button>
+<button class="send" type="button" id="btn-send"><i class="ph-bold ph-paper-plane-tilt"></i></button>
+</footer>
+<input type="file" id="file-input" multiple accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip,.rar,.txt,.csv,.mp3,.m4a,.ogg,.webm,.mp4,.mov"/>
+</div>
+<div id="msg-menu"><div class="sheet" id="msg-sheet"></div></div>
+<div id="lightbox">
+<div class="lb-top"><span id="lb-title">Anh</span><button type="button" id="lb-close"><i class="ph-bold ph-x"></i></button></div>
+<div class="lb-stage" id="lb-stage"><img id="lb-img" alt=""/></div>
+<div class="lb-bottom">
+<button type="button" id="lb-zoom-out">-</button>
+<span class="lb-pct" id="lb-pct">100%</span>
+<button type="button" id="lb-zoom-in">+</button>
+<button type="button" id="lb-zoom-reset">1:1</button>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+"use strict";
+var CONFIG={RELAY_URL:"https://zalo-upload-relay.tunhienhieuchuyen.workers.dev",RELAY_KEY:"lifeos-zalo-2026",CHAT_ID:"zgr-9b99e334095ae004b94b",POLL_MS:8000,MAX_MB:45};
+var PROFILES={admin:{pin:"admin",name:"Admin",icon:"\uD83D\uDC51",role:"Toan quyen"},xiem:{pin:"a",name:"Xiem",icon:"\uD83D\uDC75",role:"Thanh vien"},tham:{pin:"a",name:"Tham",icon:"\uD83D\uDC69",role:"Thanh vien"}};
+var LS_USER="zalo_fam_user",LS_MSGS="zalo_fam_msgs_v3",LS_FOLDERS="zalo_fam_folders_v1";
+var currentUser=null,selectedProfile=null,activeFolder="all",pollTimer=null,mediaRecorder=null,recChunks=[],recording=false,menuMsgId=null;
+var lbZoom=1,lbX=0,lbY=0,lbDragging=false,lbLastX=0,lbLastY=0;
+function $(id){return document.getElementById(id)}
+function toast(msg){var el=$("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toast._t);toast._t=setTimeout(function(){el.classList.remove("show")},2800)}
+function setStatus(text,type){var el=$("status-bar");el.textContent=text;el.className="status-bar"+(type?" "+type:"")}
+function fmtTime(ts){return new Date(ts).toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})}
+function escapeHtml(s){var t=document.createElement("textarea");t.textContent=s||"";return t.innerHTML}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function loadMsgs(){try{return JSON.parse(localStorage.getItem(LS_MSGS)||"[]")||[]}catch(e){return[]}}
+function saveMsgs(list){try{localStorage.setItem(LS_MSGS,JSON.stringify(list.slice(-500)))}catch(e){}}
+function pushMsg(msg){var list=loadMsgs();list.push(msg);saveMsgs(list);renderMsgs()}
+function loadFolders(){try{var f=JSON.parse(localStorage.getItem(LS_FOLDERS)||"null");if(Array.isArray(f)&&f.length)return f}catch(e){}
+return[{id:"all",name:"Tat ca"},{id:"anh",name:"Anh"},{id:"file",name:"File"},{id:"voice",name:"Ghi am"}]}
+function saveFolders(f){try{localStorage.setItem(LS_FOLDERS,JSON.stringify(f))}catch(e){}}
+function isAdmin(){return currentUser==="admin"}
+function buildProfiles(){var box=$("profile-list");box.innerHTML="";Object.keys(PROFILES).forEach(function(key){var p=PROFILES[key];var btn=document.createElement("button");btn.type="button";btn.className="profile-btn";
+btn.innerHTML='<span class="avatar">'+p.icon+'</span><span><span class="name">'+p.name+'</span><br/><span class="role">'+p.role+'</span></span>';
+btn.onclick=function(){selectedProfile=key;$("pin-box").classList.add("show");$("pin-input").value="";$("login-error").textContent="";$("pin-input").focus()};box.appendChild(btn)})}
+function tryLogin(){var pin=($("pin-input").value||"").trim();if(!selectedProfile){$("login-error").textContent="Chon nguoi dung";return}
+if(pin!==PROFILES[selectedProfile].pin){$("login-error").textContent="Sai PIN";return}
+currentUser=selectedProfile;try{localStorage.setItem(LS_USER,currentUser)}catch(e){}enterApp()}
+function enterApp(){$("login-screen").style.display="none";$("app-screen").classList.add("active");var p=PROFILES[currentUser];
+$("user-chip").textContent=p.icon+" "+p.name;$("top-sub").textContent="Zalo · "+CONFIG.CHAT_ID;renderFolders();renderMsgs();checkHealth();startPoll()}
+function logout(){currentUser=null;try{localStorage.removeItem(LS_USER)}catch(e){}stopPoll();$("app-screen").classList.remove("active");$("login-screen").style.display="flex";$("pin-box").classList.remove("show");$("profile-menu").classList.remove("show")}
+function renderFolders(){var bar=$("folder-bar");var folders=loadFolders();
+bar.innerHTML=folders.map(function(f){var active=f.id===activeFolder?" active":"";var del=(f.id!=="all"&&f.id!=="anh"&&f.id!=="file"&&f.id!=="voice")?'<span data-del="'+f.id+'">×</span>':"";
+return '<button type="button" class="folder-chip'+active+'" data-id="'+f.id+'">📁 '+escapeHtml(f.name)+' '+del+'</button>'}).join("")+'<button type="button" class="folder-add" id="btn-add-folder">+</button>';
+bar.querySelectorAll(".folder-chip").forEach(function(btn){btn.onclick=function(e){var del=e.target.getAttribute("data-del");
+if(del){if(!confirm("Xoa thu muc?"))return;saveFolders(loadFolders().filter(function(x){return x.id!==del}));if(activeFolder===del)activeFolder="all";renderFolders();renderMsgs();return}
+activeFolder=btn.getAttribute("data-id");renderFolders();renderMsgs()}});
+var add=$("btn-add-folder");if(add)add.onclick=function(){var name=prompt("Ten thu muc moi:");if(!name||!name.trim())return;var folders=loadFolders();folders.push({id:"f_"+uid(),name:name.trim()});saveFolders(folders);renderFolders()}}
+function filteredMsgs(){var list=loadMsgs().filter(function(m){return !m.deleted});
+if(activeFolder==="all")return list;if(activeFolder==="anh")return list.filter(function(m){return m.type==="image"});
+if(activeFolder==="file")return list.filter(function(m){return m.type==="file"||m.type==="video"});
+if(activeFolder==="voice")return list.filter(function(m){return m.type==="voice"});
+return list.filter(function(m){return m.folderId===activeFolder})}
+function renderReacts(m){var r=m.reacts||{};var parts=Object.keys(r).map(function(k){return '<span class="react-btn">'+k+" "+r[k]+"</span>"}).join("");
+return '<div class="reacts">'+parts+'</div>'}
+function renderMsgs(){var area=$("msg-area");var list=filteredMsgs();
+if(!list.length){area.innerHTML='<div class="empty-hint">Chua co tin trong muc nay.<br/>Bam giu tin nhan de mo menu.</div>';return}
+area.innerHTML=list.map(function(m){var me=m.sender===currentUser;var who=me?"":'<div class="who">'+escapeHtml(m.senderName||m.sender||"-")+"</div>";var reacts=renderReacts(m);var mid=m.id;
+if(m.type==="image"&&m.preview)return '<div class="bubble '+(me?"me":"them")+'" data-mid="'+mid+'">'+who+'<img class="thumb" src="'+m.preview+'" data-src="'+m.preview+'"/><div class="time">'+fmtTime(m.ts)+"</div>"+reacts+"</div>";
+if(m.type==="video"){var vsrc=(m.preview)||(window.__zaloBlobPrev&&window.__zaloBlobPrev[mid])||"";
+if(vsrc)return '<div class="bubble '+(me?"me":"them")+'" data-mid="'+mid+'">'+who+'<video class="thumb" controls src="'+vsrc+'"></video><div class="time">'+fmtTime(m.ts)+' · '+escapeHtml(m.fileName||"video")+"</div>"+reacts+"</div>";
+return '<div class="bubble file '+(me?"me":"them")+'" data-mid="'+mid+'">'+who+'<div class="ficon"><i class="ph-bold ph-video"></i></div><div><div>'+escapeHtml(m.fileName||"Video")+'</div><div class="time">'+fmtTime(m.ts)+(m.fileSize?" · "+Math.round(m.fileSize/1024)+" KB":"")+' · da gui Zalo</div></div>'+reacts+"</div>"}
+if(m.type==="voice"){var asrc=m.preview||(window.__zaloBlobPrev&&window.__zaloBlobPrev[mid])||"";
+if(asrc)return '<div class="bubble '+(me?"me":"them")+'" data-mid="'+mid+'">'+who+'<div style="min-width:200px"><audio controls preload="auto" src="'+asrc+'" style="width:100%;height:36px;margin-top:4px"></audio></div><div class="time">'+fmtTime(m.ts)+' · ghi am</div>'+reacts+"</div>";
+return '<div class="bubble file '+(me?"me":"them")+'" data-mid="'+mid+'">'+who+'<div class="ficon"><i class="ph-bold ph-microphone"></i></div><div><div>Ghi am da gui Zalo</div><div class="time">'+fmtTime(m.ts)+(m.fileName?" · "+escapeHtml(m.fileName):"")+'</div><div style="font-size:.7rem;opacity:.8">Mo file tren app Zalo de nghe</div></div>'+reacts+"</div>"}
+if(m.type==="file")return '<div class="bubble file '+(me?"me":"them")+'" data-mid="'+mid+'">'+who+'<div class="ficon"><i class="ph-bold ph-file"></i></div><div><div>'+escapeHtml(m.fileName||"File")+'</div><div class="time">'+fmtTime(m.ts)+(m.fileSize?" · "+Math.round(m.fileSize/1024)+" KB":"")+"</div></div>"+reacts+"</div>";
+return '<div class="bubble '+(me?"me":"them")+'" data-mid="'+mid+'">'+who+escapeHtml(m.text||"")+'<div class="time">'+fmtTime(m.ts)+"</div>"+reacts+"</div>"}).join("");
+area.querySelectorAll("img.thumb").forEach(function(img){img.onclick=function(e){e.stopPropagation();openLightbox(img.getAttribute("data-src"),"Anh")}});
+area.querySelectorAll(".bubble").forEach(function(el){
+el.addEventListener("contextmenu",function(e){e.preventDefault();openMsgMenu(el.getAttribute("data-mid"))});
+var t=null;
+el.addEventListener("touchstart",function(){t=setTimeout(function(){openMsgMenu(el.getAttribute("data-mid"))},480)},{passive:true});
+el.addEventListener("touchend",function(){clearTimeout(t)});
+el.addEventListener("touchmove",function(){clearTimeout(t)});
+el.addEventListener("dblclick",function(){openMsgMenu(el.getAttribute("data-mid"))});
+});
+area.scrollTop=area.scrollHeight}
+function openMsgMenu(mid){menuMsgId=mid;var list=loadMsgs();var m=list.find(function(x){return x.id===mid});if(!m||m.deleted)return;
+var canDelete=isAdmin()||m.sender===currentUser;
+var sheet=$("msg-sheet");
+sheet.innerHTML=
+'<button type="button" data-act="copy"><i class="ph-bold ph-copy"></i> Sao chep</button>'+
+(m.type==="image"&&m.preview?'<button type="button" data-act="view"><i class="ph-bold ph-magnifying-glass-plus"></i> Xem anh (zoom)</button>':'')+
+'<button type="button" data-act="heart"><i class="ph-bold ph-heart"></i> Tim</button>'+
+'<button type="button" data-act="like"><i class="ph-bold ph-thumbs-up"></i> Like</button>'+
+(canDelete?'<button type="button" class="danger" data-act="delete"><i class="ph-bold ph-trash"></i> Xoa tin (app + thu Zalo)</button>':'')+
+'<button type="button" class="cancel" data-act="close">Dong</button>';
+sheet.querySelectorAll("button").forEach(function(b){b.onclick=function(){runMsgAction(b.getAttribute("data-act"),m)}});
+$("msg-menu").classList.add("show")}
+function runMsgAction(act,m){$("msg-menu").classList.remove("show");
+if(act==="close")return;
+if(act==="copy"){var t=m.text||m.fileName||"";if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){toast("Da sao chep")}).catch(function(){toast(t)});else toast(t);return}
+if(act==="view"){openLightbox(m.preview,"Anh");return}
+if(act==="heart"||act==="like"){addReact(m.id,act==="heart"?"❤️":"👍");return}
+if(act==="delete"){deleteMsg(m)}}
+async function deleteMsg(m){if(!confirm("Xoa tin nay trong app?\n\nLuu y: Zalo Bot API KHONG ho tro thu hoi tin tren nhom (khong giong nut Thu hoi trong app Zalo). Chi xoa tren man hinh nay."))return;
+setStatus("Dang xoa...");
+if(m.messageId){
+try{var res=await fetch(CONFIG.RELAY_URL+"/deleteMessage",{method:"POST",headers:relayHeaders(),body:JSON.stringify({chat_id:CONFIG.CHAT_ID,message_id:m.messageId})});
+var data=await res.json();
+if(data&&data.ok&&data.deleted)toast("Da xoa app + Zalo (API chap nhan)");
+else toast("Da xoa trong app. Zalo khong cho bot thu hoi tin nhom — tin van con tren Zalo.")}catch(e){toast("Da xoa trong app. Zalo khong cho bot thu hoi tin nhom.")}
+}else toast("Da xoa trong app");
+var list=loadMsgs();list.forEach(function(x){if(x.id===m.id)x.deleted=true});saveMsgs(list);renderMsgs();setStatus("San sang","ok")}
+function addReact(mid,emoji){var list=loadMsgs();var m=list.find(function(x){return x.id===mid});if(!m)return;m.reacts=m.reacts||{};m.reacts[emoji]=(m.reacts[emoji]||0)+1;saveMsgs(list);renderMsgs()}
+function relayHeaders(){var h={"Content-Type":"application/json"};if(CONFIG.RELAY_KEY)h["X-LifeOS-Relay-Key"]=CONFIG.RELAY_KEY;return h}
+async function checkHealth(){try{var res=await fetch(CONFIG.RELAY_URL+"/health");var data=await res.json();if(data&&data.ok)setStatus("Worker OK · "+(data.version||"zalo")+" · max ~"+CONFIG.MAX_MB+"MB","ok");else setStatus("Worker la","err")}catch(e){setStatus("Chua ket noi Worker","err")}}
+async function sendText(){var input=$("msg-input");var text=(input.value||"").trim();if(!text||!currentUser)return;var p=PROFILES[currentUser];input.value="";autoSize(input);$("btn-send").disabled=true;setStatus("Dang gui...");
+try{var res=await fetch(CONFIG.RELAY_URL+"/sendMessage",{method:"POST",headers:relayHeaders(),body:JSON.stringify({chat_id:CONFIG.CHAT_ID,text:text,sender:p.name,profile_id:currentUser})});
+var data=await res.json();if(!data||!data.ok)throw new Error((data&&data.message)||"Gui that bai");
+pushMsg({id:uid(),type:"text",text:text,sender:currentUser,senderName:p.name,ts:Date.now(),messageId:data.messageId,folderId:activeFolder==="all"?null:activeFolder});
+setStatus("Da gui","ok");toast("Da gui vao nhom Zalo")}catch(e){setStatus(String(e.message||e),"err");toast("Loi: "+(e.message||e));input.value=text}finally{$("btn-send").disabled=false}}
+async function sendFiles(fileList){if(!fileList||!fileList.length||!currentUser)return;var p=PROFILES[currentUser];setStatus("Dang tai file...");
+for(var i=0;i<fileList.length;i++){var file=fileList[i];
+var maxBytes=CONFIG.MAX_MB*1024*1024;
+if(file.size>maxBytes){toast(file.name+": qua "+CONFIG.MAX_MB+"MB (gioi han Zalo multipart)");continue}
+var safeName=String(file.name||"file.bin").replace(/[^\w.\-()+\u00C0-\u024F\u1E00-\u1EFF ]+/g,"_").slice(0,120)||("file_"+Date.now()+".bin");
+var fd=new FormData();fd.append("file",file,safeName);fd.append("sender",p.name);fd.append("profile_id",currentUser);fd.append("caption",safeName);
+var url=CONFIG.RELAY_URL+"/upload?chat_id="+encodeURIComponent(CONFIG.CHAT_ID)+(CONFIG.RELAY_KEY?"&key="+encodeURIComponent(CONFIG.RELAY_KEY):"");
+try{var res=await fetch(url,{method:"POST",headers:CONFIG.RELAY_KEY?{"X-LifeOS-Relay-Key":CONFIG.RELAY_KEY}:{},body:fd});
+var data=await res.json();if(!data||!data.ok){var em=(data&&(data.message||data.description||(data.raw&&data.raw.description)))||"Upload that bai";throw new Error(em)}
+var isImg=/^image\//i.test(file.type)||/\.(jpe?g|png|webp|gif)$/i.test(file.name);
+var isVid=/^video\//i.test(file.type)||/\.(mp4|mov|mkv)$/i.test(file.name);
+var isAudio=/^audio\//i.test(file.type)||/\.(mp3|m4a|ogg|wav|aac|webm)$/i.test(file.name)||(file.name&&/voice_/i.test(file.name));
+if(isVid)isAudio=false;
+var preview=null;
+var maxPreview=1500000;
+if(isImg&&file.size<=maxPreview){
+  try{preview=await new Promise(function(resolve,reject){var r=new FileReader();r.onload=function(){resolve(r.result)};r.onerror=reject;r.readAsDataURL(file)})}catch(e){}
+}
+if(isAudio&&file.size<=maxPreview){
+  try{preview=await new Promise(function(resolve,reject){var r=new FileReader();r.onload=function(){resolve(r.result)};r.onerror=reject;r.readAsDataURL(file)})}catch(e){}
+}
+var type=isImg?"image":(isVid?"video":(isAudio?"voice":"file"));
+var folder=activeFolder==="all"?(isImg?"anh":(isAudio?"voice":"file")):activeFolder;
+var msgId=uid();
+window.__zaloBlobPrev=window.__zaloBlobPrev||{};
+try{window.__zaloBlobPrev[msgId]=URL.createObjectURL(file)}catch(e){}
+pushMsg({id:msgId,type:type,fileName:file.name||safeName,fileSize:file.size,preview:preview||null,sender:currentUser,senderName:p.name,ts:Date.now(),messageId:data.messageId,folderId:folder});
+toast("Da gui: "+file.name+(isVid?" (video len nhom Zalo)":""))}catch(e){toast("Loi "+file.name+": "+(e.message||e));setStatus(String(e.message||e),"err")}}
+setStatus("San sang","ok")}
+async function toggleMic(){if(recording){try{mediaRecorder.stop()}catch(e){}return}
+try{var stream=await navigator.mediaDevices.getUserMedia({audio:true});recChunks=[];
+var mime="";
+try{
+  if(MediaRecorder.isTypeSupported("audio/mp4"))mime="audio/mp4";
+  else if(MediaRecorder.isTypeSupported("audio/webm;codecs=opus"))mime="audio/webm;codecs=opus";
+  else if(MediaRecorder.isTypeSupported("audio/webm"))mime="audio/webm";
+}catch(e){}
+mediaRecorder=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream);
+mediaRecorder.ondataavailable=function(e){if(e.data&&e.data.size)recChunks.push(e.data)};
+mediaRecorder.onstop=async function(){recording=false;$("btn-mic").classList.remove("rec");$("rec-hint").classList.remove("show");stream.getTracks().forEach(function(t){t.stop()});
+var blobType=(mediaRecorder.mimeType||mime||"audio/webm").split(";")[0];
+var ext=blobType.indexOf("mp4")>=0?"m4a":(blobType.indexOf("ogg")>=0?"ogg":"webm");
+var blob=new Blob(recChunks,{type:blobType});
+if(blob.size<800){toast("Ghi am qua ngan — giu mic lau hon");return}
+var file=new File([blob],"voice_"+Date.now()+"."+ext,{type:blobType});
+setStatus("Dang gui ghi am...");
+await sendFiles([file])};
+mediaRecorder.start();recording=true;$("btn-mic").classList.add("rec");$("rec-hint").classList.add("show");toast("Dang ghi am...")}catch(e){toast("Khong mo duoc micro: "+(e.message||e))}}
+function startPoll(){stopPoll();pollTimer=setInterval(pollIncoming,CONFIG.POLL_MS)}
+function stopPoll(){if(pollTimer)clearInterval(pollTimer);pollTimer=null}
+async function pollIncoming(){try{var since=Date.now()-86400000;var q=CONFIG.RELAY_URL+"/messages?since="+since+"&limit=50"+(CONFIG.RELAY_KEY?"&key="+encodeURIComponent(CONFIG.RELAY_KEY):"");
+var res=await fetch(q);var data=await res.json();if(!data||!data.ok||!Array.isArray(data.data))return;
+var local=loadMsgs();var known={};local.forEach(function(m){if(m.messageId)known[m.messageId]=1});var added=0;
+data.data.forEach(function(row){var mid=row.id||row.message_id;if(!mid||known[mid]||!row.text)return;
+local.push({id:uid(),type:"text",text:row.text,sender:"zalo",senderName:row.from_name||"Zalo",ts:Number(row.date)||Date.now(),messageId:mid});known[mid]=1;added++});
+if(added){saveMsgs(local);renderMsgs()}}catch(e){}}
+function autoSize(el){el.style.height="auto";el.style.height=Math.min(el.scrollHeight,120)+"px"}
+/* Lightbox zoom */
+function openLightbox(src,title){lbZoom=1;lbX=0;lbY=0;applyLbTransform();$("lb-img").src=src;$("lb-title").textContent=title||"Anh";$("lb-pct").textContent="100%";$("lightbox").classList.add("show")}
+function applyLbTransform(){var img=$("lb-img");img.style.transform="translate("+lbX+"px,"+lbY+"px) scale("+lbZoom+")";$("lb-pct").textContent=Math.round(lbZoom*100)+"%"}
+function bindLightbox(){
+$("lb-close").onclick=function(){$("lightbox").classList.remove("show")};
+$("lb-zoom-in").onclick=function(){lbZoom=Math.min(5,lbZoom+0.25);applyLbTransform()};
+$("lb-zoom-out").onclick=function(){lbZoom=Math.max(0.5,lbZoom-0.25);applyLbTransform()};
+$("lb-zoom-reset").onclick=function(){lbZoom=1;lbX=0;lbY=0;applyLbTransform()};
+var stage=$("lb-stage");var img=$("lb-img");
+stage.addEventListener("wheel",function(e){e.preventDefault();lbZoom=Math.min(5,Math.max(0.5,lbZoom+(e.deltaY<0?0.1:-0.1)));applyLbTransform()},{passive:false});
+img.addEventListener("pointerdown",function(e){lbDragging=true;lbLastX=e.clientX;lbLastY=e.clientY;img.setPointerCapture(e.pointerId);img.style.cursor="grabbing"});
+img.addEventListener("pointermove",function(e){if(!lbDragging)return;lbX+=e.clientX-lbLastX;lbY+=e.clientY-lbLastY;lbLastX=e.clientX;lbLastY=e.clientY;applyLbTransform()});
+img.addEventListener("pointerup",function(){lbDragging=false;img.style.cursor="grab"});
+img.addEventListener("pointercancel",function(){lbDragging=false});
+}
+
+/* Speech-to-text: bam de noi, bam lai de dung + do chu vao o nhap */
+var sttRec=null,sttOn=false,sttDraft="";
+function setSttUi(on){
+  sttOn=!!on;
+  var b=$("btn-stt");
+  if(!b)return;
+  b.style.background=on?"#86efac":"#e8f5f0";
+  b.style.boxShadow=on?"0 0 0 2px #16a34a":"none";
+}
+function toggleSTT(){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){toast("Can Chrome hoac Edge (may/dien thoai). Safari/Firefox thuong khong ho tro.");return}
+  if(sttOn&&sttRec){
+    try{sttRec.stop()}catch(e){}
+    setSttUi(false);
+    if(sttDraft){
+      var inp=$("msg-input");
+      inp.value=(inp.value?inp.value.replace(/\s+$/,"")+" ":"")+sttDraft.trim();
+      autoSize(inp);inp.focus();
+      toast("Da dien chu vao o nhap");
+    }else toast("Khong nghe thay loi noi — thu lai, noi ro hon");
+    sttDraft="";
+    return;
+  }
+  sttDraft="";
+  sttRec=new SR();
+  sttRec.lang="vi-VN";
+  sttRec.continuous=true;
+  sttRec.interimResults=true;
+  sttRec.maxAlternatives=1;
+  sttRec.onstart=function(){setSttUi(true);toast("Dang nghe... Noi xong bam nut lan nua de dung")};
+  sttRec.onerror=function(e){
+    var code=e.error||"";
+    setSttUi(false);
+    if(code==="no-speech")toast("Chua nghe thay tieng. Bam lai, cho phep mic, noi to hon.");
+    else if(code==="not-allowed"||code==="service-not-allowed")toast("Chua cho phep mic. Bam o khoa dia chi Chrome -> Cho phep micro.");
+    else if(code==="aborted"){/* user stop */}
+    else toast("Mic van ban: "+code);
+  };
+  sttRec.onend=function(){
+    if(sttOn){
+      /* Chrome sometimes ends early — restart if still on */
+      try{sttRec.start()}catch(e){setSttUi(false)}
+    }
+  };
+  sttRec.onresult=function(ev){
+    var final="",interim="";
+    for(var i=0;i<ev.results.length;i++){
+      var r=ev.results[i];
+      if(r.isFinal)final+=r[0].transcript;
+      else interim+=r[0].transcript;
+    }
+    sttDraft=(final+" "+interim).replace(/\s+/g," ").trim();
+    var inp=$("msg-input");
+    /* live preview in input without committing until stop */
+    inp.dataset.sttBase=inp.dataset.sttBase||inp.value;
+    inp.value=((inp.dataset.sttBase||"")+(inp.dataset.sttBase?" ":"")+sttDraft).trim();
+    autoSize(inp);
+  };
+  try{
+    var inp=$("msg-input");
+    inp.dataset.sttBase=inp.value||"";
+    sttRec.start();
+  }catch(e){setSttUi(false);toast("Khong bat mic van ban: "+(e.message||e))}
+}
+
+function bind(){buildProfiles();bindLightbox();
+$("btn-login").onclick=tryLogin;$("pin-input").onkeydown=function(e){if(e.key==="Enter")tryLogin()};
+$("btn-logout").onclick=logout;$("btn-send").onclick=sendText;
+$("msg-input").onkeydown=function(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendText()}};
+$("msg-input").oninput=function(){autoSize(this)};
+$("btn-attach").onclick=function(){$("file-input").click()};
+$("file-input").onchange=function(){if(this.files&&this.files.length)sendFiles(this.files);this.value=""};
+$("btn-mic").onclick=toggleMic;
+$("btn-stt").onclick=toggleSTT;
+$("msg-menu").onclick=function(e){if(e.target.id==="msg-menu")$("msg-menu").classList.remove("show")};
+$("user-chip").onclick=function(){var menu=$("profile-menu");menu.classList.toggle("show");
+menu.innerHTML=Object.keys(PROFILES).map(function(k){var p=PROFILES[k];var mark=k===currentUser?" ✓":"";return '<button type="button" data-switch="'+k+'">'+p.icon+" "+p.name+mark+"</button>"}).join("")+'<button type="button" class="danger" id="menu-logout">Dang xuat</button>';
+menu.querySelectorAll("[data-switch]").forEach(function(btn){btn.onclick=function(){var k=btn.getAttribute("data-switch");if(k===currentUser){menu.classList.remove("show");return}selectedProfile=k;logout();$("pin-box").classList.add("show");menu.classList.remove("show")}});
+var lo=document.getElementById("menu-logout");if(lo)lo.onclick=logout};
+document.addEventListener("click",function(e){if(!e.target.closest("#user-chip")&&!e.target.closest("#profile-menu"))$("profile-menu").classList.remove("show")});
+try{var u=localStorage.getItem(LS_USER);if(u&&PROFILES[u]){currentUser=u;enterApp()}}catch(e){}}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bind);else bind();
+})();
+</script>
+</body>
+</html>
